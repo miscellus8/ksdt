@@ -1,0 +1,2 @@
+const rootEl=document.documentElement,syncSeg=()=>{const w=rootEl.dataset.mode=='white';$$('.seg button').forEach(b=>b.setAttribute('aria-pressed',String((b.dataset.m=='white')==w)))};
+$$('.seg button').forEach(b=>b.onclick=()=>{if(b.dataset.m=='white')rootEl.dataset.mode='white';else delete rootEl.dataset.mode;try{localStorage.setItem('dt-mode',rootEl.dataset.mode||'default')}catch(e){}syncSeg()});syncSeg();
