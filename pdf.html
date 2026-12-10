@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>PDF → 이미지 · KSDT</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%234A6B58%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2243%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22800%22%20font-size%3D%2230%22%20fill%3D%22%23F7F6F1%22%3EKS%3C/text%3E%3Crect%20x%3D%2214%22%20y%3D%2248%22%20width%3D%2236%22%20height%3D%224%22%20rx%3D%222%22%20fill%3D%22%23D3DFD3%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pretendard/1.3.9/variable/pretendardvariable-dynamic-subset.min.css">
+<script>try{if(localStorage.getItem("dt-mode")=="white")document.documentElement.dataset.mode="white"}catch(e){}</script>
+<script src="lib/pdf.min.js"></script>
+<style>
+:root{--bg:#EDECE5;--panel:#F7F6F1;--ink:#2E3531;--mute:#5C6760;--line:#D6D5CB;--edge:#7D8881;--acc:#4A6B58;--on:#F7F6F1;--tint:#D3DFD3;--bad:#A3443C;--warn:#85570A;--side:#E4E3DA;--sideink:#2E3531;--sidecur:#4A6B58;--sidecur-ink:#F7F6F1;--hover:#0000000f;--tint-ink:var(--ink);--tile-hover:color-mix(in srgb,var(--tint) 28%,var(--panel));--tile-sh:0 0 0 0 #0000;--chk:#8883;--ov:#000c;--font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1E2220;--panel:#272C29;--ink:#DADBD3;--mute:#A3ADA6;--line:#363C38;--edge:#7A877F;--acc:#A5C4B0;--on:#1E2220;--tint:#3B5346;--bad:#E29088;--warn:#E0B060;--side:#171A18;--sideink:#DADBD3;--sidecur:#A5C4B0;--sidecur-ink:#1E2220;--hover:#ffffff14}}
+:root[data-theme="dark"]{--bg:#1E2220;--panel:#272C29;--ink:#DADBD3;--mute:#A3ADA6;--line:#363C38;--edge:#7A877F;--acc:#A5C4B0;--on:#1E2220;--tint:#3B5346;--bad:#E29088;--warn:#E0B060;--side:#171A18;--sideink:#DADBD3;--sidecur:#A5C4B0;--sidecur-ink:#1E2220;--hover:#ffffff14}
+html:root[data-mode=white]{color-scheme:light;--bg:#fff;--panel:#fff;--ink:#000;--mute:#000;--line:#000;--edge:#000;--acc:#000;--on:#fff;--tint:#000;--tint-ink:#fff;--bad:#000;--warn:#000;--side:#fff;--sideink:#000;--sidecur:#000;--sidecur-ink:#fff;--hover:#fff;--tile-hover:#fff;--tile-sh:0 0 0 1px #000;--chk:transparent;--ov:#fff}
+html:root[data-mode=white] button:disabled,html:root[data-mode=white] .chip:has(input:disabled){opacity:1;background:#fff;color:#000;border:1px dashed #000;text-decoration:line-through}
+html:root[data-mode=white] input{accent-color:#000}html:root[data-mode=white] .sel:disabled{visibility:hidden}
+html:root[data-mode=white] .th:disabled{text-decoration:none;border:1px solid #000}
+html:root[data-mode=white] nav a[aria-current] small{opacity:1}html:root[data-mode=white] nav a:hover{text-decoration:underline}
+html:root[data-mode=white] .drop:hover,html:root[data-mode=white] .drop.on{border-style:solid}html:root[data-mode=white] #pv img{outline:1px solid #000}
+*{box-sizing:border-box}html,body{margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--bg);color:var(--ink);font:15px/1.6 var(--font);display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+aside{background:var(--side);color:var(--sideink);padding:28px 16px;position:sticky;top:0;height:100vh;border-right:1px solid var(--line)}
+aside h1{font-size:19px;margin:0 8px 22px}
+nav{display:grid;gap:4px}
+nav a{color:inherit;text-decoration:none;padding:10px 12px;border-radius:8px}
+nav a small{display:block;font-size:12px;color:var(--mute)}
+nav a:hover{background:var(--hover)}
+nav a[aria-current]{background:var(--sidecur);color:var(--sidecur-ink)}nav a[aria-current] small{color:inherit;opacity:.85}
+aside a:focus-visible{outline-color:var(--sidecur)}
+main{padding:36px clamp(16px,4vw,48px);max-width:1100px;width:100%}
+.pg[hidden]{display:none}
+h2{font-size:26px;margin:0 0 4px}.lead{color:var(--mute);margin:0 0 22px}
+.drop{display:grid;gap:2px;place-items:center;text-align:center;border:2px dashed var(--edge);border-radius:12px;padding:30px 16px;cursor:pointer;background:var(--panel)}
+.drop.on,.drop:hover{border-color:var(--acc)}.drop small{color:var(--mute)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;margin:18px 0}
+.f{display:grid;gap:4px;font-size:13px;color:var(--mute)}
+select,input[type=number],input[type=text],input[type=password]{font:inherit;padding:8px 10px;border:1px solid var(--edge);border-radius:8px;background:var(--panel);color:var(--ink);width:100%}
+input[type=range]{width:100%}input[type=range],input[type=checkbox],input[type=radio]{accent-color:var(--acc)}
+output{color:var(--ink);font-weight:600}
+button{font:inherit;cursor:pointer;border:0;border-radius:8px;padding:10px 18px;background:var(--acc);color:var(--on);font-weight:600}
+button.sub{background:transparent;color:var(--ink);border:1px solid var(--edge)}button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,a:focus-visible,.drop:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.st{color:var(--mute);margin:12px 0;min-height:1.6em}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.out{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin-top:10px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.card img,.card video{width:100%;height:200px;object-fit:contain;background:repeating-conic-gradient(var(--chk) 0 25%,transparent 0 50%) 0 0/16px 16px;border-radius:6px}
+.card .nm{font-size:13px;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em;line-height:1.35}.card .mt{font-size:12px;color:var(--mute);min-height:2.6em;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card button{padding:7px;margin-top:auto}.val{font-weight:600;color:var(--ink);font-size:15px;min-height:38px;display:flex;align-items:center}
+.stage{overflow:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:8px;margin-top:12px;text-align:center}
+.stage canvas{max-width:100%;height:auto;cursor:crosshair;background:repeating-conic-gradient(#8883 0 25%,transparent 0 50%) 0 0/16px 16px}
+.sw{display:inline-block;width:18px;height:18px;border-radius:4px;border:1px solid var(--line);vertical-align:middle}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink)}
+.segs{display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;color:var(--ink);font-size:14px}.segs label{display:flex;gap:6px;align-items:center}.segs input[type=number]{width:90px}.segs input[type=text]{width:180px}.f.wide{grid-column:1/-1}
+.cu{display:inline-flex;gap:6px;align-items:center;white-space:nowrap}.cu[hidden]{display:none}
+.frow{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:8px}
+.fn{min-width:0;flex:1 1 200px}.fn b{word-break:break-all}.fn small{display:block;color:var(--mute)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}.chip{display:flex;gap:6px;align-items:center;border:1px solid var(--edge);border-radius:999px;padding:4px 12px;font-size:14px;cursor:pointer}
+.chip:has(input:checked){border-color:var(--acc);background:var(--tint);color:var(--tint-ink)}.chip:has(input:disabled){opacity:.4;cursor:not-allowed}
+#pv{position:fixed;inset:0;background:var(--ov);display:grid;place-items:center;padding:20px;z-index:9;cursor:zoom-out}#pv[hidden]{display:none}#pv img{max-width:100%;max-height:100%;object-fit:contain;background:#fff}
+.row select{width:auto}.bd{align-self:flex-start;font-weight:600;font-size:13px;background:var(--acc);color:var(--on);border-radius:999px;padding:1px 10px}
+.fopt{flex-basis:100%;display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center;font-size:14px}.fopt label{display:flex;gap:6px;align-items:center}.fopt[hidden]{display:none}.fopt input[type=text]{width:190px}
+.stt{min-width:64px;text-align:center;border:1px solid var(--edge);border-radius:8px;padding:6px 10px;color:var(--mute);font-size:14px}.stt.ok{background:var(--acc);border-color:var(--acc);color:var(--on);font-weight:600}.stt.bad{color:var(--bad);border-color:var(--bad)}.stt.warn{color:var(--warn);border-color:var(--warn)}
+.th{width:56px;height:56px;padding:0;flex:none;border-radius:8px;border:1px solid var(--line);background:repeating-conic-gradient(var(--chk) 0 25%,transparent 0 50%) 0 0/12px 12px,var(--panel);display:grid;place-items:center;overflow:hidden;font-size:11px;font-weight:600;color:var(--mute);cursor:zoom-in}.th:disabled{opacity:1;cursor:default}.th img{width:100%;height:100%;object-fit:contain;display:block}
+.frow .del,.frow .sv1{padding:6px 12px;font-weight:400}.frow .sel{width:20px;height:20px;flex:none;margin:0}.selbar{margin:4px 2px 0}
+.card img{cursor:zoom-in}.card video{cursor:auto}
+aside h1 a{color:inherit;text-decoration:none}
+.hero{display:flex;gap:4px 24px;justify-content:space-between;align-items:flex-start;flex-wrap:wrap}.modebar{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--mute);margin-top:14px}
+.seg{display:flex;border:1px solid var(--edge);border-radius:8px;overflow:hidden}.seg button{background:transparent;color:var(--ink);border:0;border-radius:0;padding:7px 14px;font-weight:500}.seg button+button{border-left:1px solid var(--edge)}.seg button[aria-pressed=true]{background:var(--acc);color:var(--on);font-weight:600}
+#home h2{font-size:34px;line-height:1.25;margin:8px 0 10px}#home .lead{font-size:16px;margin-bottom:0}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:32px}
+.tile{display:flex;flex-direction:column;justify-content:space-between;gap:28px;min-height:200px;padding:22px 24px 24px;background:var(--panel);border:1px solid var(--line);border-radius:14px;color:inherit;text-decoration:none;transition:border-color .15s,background-color .15s}
+.tile:hover{border-color:var(--acc);background:var(--tile-hover);box-shadow:var(--tile-sh)}
+.tile:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tile h3{font-size:20px;margin:0 0 4px}.tile p{margin:0;color:var(--mute);font-size:14px}
+.fl{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.fl i{font-style:normal;color:var(--mute);padding:0 2px}
+.fl b{font-weight:600;font-size:14px;padding:3px 12px;border-radius:999px;background:var(--tint);color:var(--tint-ink)}
+.fl b.src{background:transparent;border:1px solid var(--edge);color:var(--mute)}
+@media(max-width:720px){.tiles{grid-template-columns:1fr}.tile{min-height:0}#home h2{font-size:28px}}
+@media(max-width:720px){body{grid-template-columns:1fr}aside{position:static;height:auto;padding:14px 12px;border-right:0;border-bottom:1px solid var(--line)}aside h1{margin:0 6px 10px}nav{display:flex;overflow-x:auto}nav a{white-space:nowrap}nav a small{display:none}}
+</style>
+</head>
+<body>
+<aside>
+<h1><a href="index.html" title="KeiMyung Student Docs Tool">KSDT</a></h1>
+<nav>
+<a href="index.html">홈<small>전체 기능 보기</small></a>
+<a href="pdf.html" aria-current="page">PDF → 이미지<small>JPG · PNG</small></a>
+<a href="unlock.html">PDF 암호 제거<small>암호 입력 필요</small></a>
+<a href="compress.html">사진 용량 줄이기<small>JPG · PNG · WebP</small></a>
+<a href="convert.html">파일 형식 변환<small>JPG·PNG·WebP·MP4</small></a>
+</nav>
+</aside>
+<main>
+<section class="pg" id="pdf">
+<h2>PDF → 이미지</h2><p class="lead">PDF 파일을 이미지로 변환합니다. 원하는 페이지만 골라 이미지로 저장하세요.</p>
+<label class="drop"><b>PDF 파일 선택 또는 끌어놓기</b><small>.pdf, 파일 하나</small><input id="pdfIn" type="file" accept="application/pdf" hidden></label>
+<div class="opts">
+<label class="f">형식<select id="pdfFmt"><option value="jpg">JPG</option><option value="png">PNG</option></select></label>
+<div class="f">페이지 수<div class="val" id="pdfInfo" role="status">-</div></div>
+<div class="f wide">변환할 페이지<div class="segs"><label><input type="radio" name="pdfPg" value="all" checked>전체</label><label><input type="radio" name="pdfPg" value="range">범위 지정</label><label><input type="radio" name="pdfPg" value="list">페이지 직접 입력</label>
+<span class="cu" id="pdfRange" hidden><input id="pdfFrom" type="number" min="1" value="1" aria-label="시작 페이지">쪽부터<input id="pdfTo" type="number" min="1" value="1" aria-label="끝 페이지">쪽까지</span>
+<span class="cu" id="pdfList" hidden><input id="pdfNums" type="text" placeholder="예: 1, 4, 7" aria-label="페이지 번호">쪽</span></div></div>
+</div>
+<div class="row"><button id="pdfGo">변환하기</button><select class="sv" id="pdfSv" aria-label="저장 방식"><option value="zip">ZIP으로 압축</option><option value="each">이미지 각각 저장</option></select><button class="sub" id="pdfAll">모두 저장</button></div>
+<div class="st" id="pdfSt" role="status"></div><div class="out" id="pdfOut"></div>
+</section>
+</main>
+<div id="pv" hidden><img id="pvImg" alt="미리보기"></div>
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const kb=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB';
+const base=f=>f.name.replace(/\.[^.]+$/,''),pad=n=>String(n).padStart(2,'0'),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const st=(id,t)=>{$('#'+id).textContent=t};
+const toBlob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
+const loadImg=f=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(Error('이미지를 읽을 수 없습니다.'));i.src=URL.createObjectURL(f)});
+const dlP=(()=>{try{return window.claude&&claude.use?Promise.resolve(claude.use('downloads')):Promise.resolve(null)}catch(e){return Promise.resolve(null)}})().catch(()=>null);
+function saveLink(b,n){const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+async function save(b,n){const dl=await Promise.race([dlP,wait(2500).then(()=>null)]);
+if(dl){for(let k=0;k<2;k++){try{await dl.save({filename:n,data:b});return true}catch(e){const c=e&&e.code;if(c=='declined')return false;if(c=='rate_limited'&&k==0){await wait(1500);continue}break}}}
+saveLink(b,n);return true}
+function card(box,b,n,o={}){const d=document.createElement('div');d.className='card';const m=document.createElement(o.video?'video':'img');m.src=URL.createObjectURL(o.thumb||b);if(o.video){m.controls=true;m.muted=true}else{m.alt='';m.title='크게 보기';m.onclick=()=>{$('#pvImg').src=m.src;$('#pv').hidden=false}}const s=document.createElement('span'),q=document.createElement('span');s.className='nm';s.textContent=n;s.title=n;q.className='mt';q.textContent=kb(b.size)+(o.note?' · '+o.note:'');const x=document.createElement('button');x.textContent='저장';x.onclick=()=>save(b,n);d.append(m,s,q,x);if(o.label){const t=document.createElement('div');t.className='bd';t.textContent=o.label;d.prepend(t)}d._b=b;d._n=n;box.append(d)}
+const crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=d=>{let c=-1;for(let i=0;i<d.length;i++)c=crcT[(c^d[i])&255]^(c>>>8);return(c^-1)>>>0};
+async function makeZip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0,cs=0;
+for(const {n,b} of files){const d=new Uint8Array(await b.arrayBuffer()),nm=enc.encode(n),crc=crc32(d),h=new DataView(new ArrayBuffer(30)),c=new DataView(new ArrayBuffer(46));
+h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
+c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+parts.push(h,nm,d);cen.push(c,nm);off+=30+nm.length+d.length;cs+=46+nm.length}
+const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+return new Blob([...parts,...cen,e],{type:'application/zip'})}
+async function saveFiles(list,mode,zname){if(!list.length)return;if(mode=='each'){for(const d of list){if(await save(d.b,d.n)===false)break;await wait(350)}return}
+const seen=new Map(),fl=list.map(d=>{let n=d.n;const k=seen.get(n)||0;seen.set(n,k+1);if(k){const i=n.lastIndexOf('.');n=`${n.slice(0,i)}(${k+1})${n.slice(i)}`}return{n,b:d.b}});
+save(await makeZip(fl),(zname||'files')+'.zip')}
+const saveAll=(box,mode,zname)=>saveFiles([...box.children].map(d=>({n:d._n,b:d._b})),mode,zname);
+const newCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+
+$('#pv').onclick=()=>{$('#pv').hidden=true};addEventListener('keydown',e=>{if(e.key=='Escape')$('#pv').hidden=true});
+/* 공통: 끌어놓기, 슬라이더 값 표시, 페이지 이동 */
+$$('.drop').forEach(z=>{const i=$('input',z),b=$('b',z),t=b.textContent;
+['dragover','dragenter'].forEach(e=>z.addEventListener(e,v=>{v.preventDefault();z.classList.add('on')}));
+['dragleave','drop'].forEach(e=>z.addEventListener(e,v=>{v.preventDefault();z.classList.remove('on')}));
+z.addEventListener('drop',v=>{i.files=v.dataTransfer.files;i.dispatchEvent(new Event('change'))});
+i.addEventListener('change',()=>{b.textContent=[...i.files].map(f=>f.name).join(', ')||t})});
+$$('input[type=range]').forEach(r=>{const o=r.previousElementSibling;const u=()=>{if(o&&o.tagName=='OUTPUT')o.textContent=r.value+(r.dataset.u||'')};r.addEventListener('input',u);u()});
+/* 1. PDF → 이미지 */
+try{pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js'}catch(e){}
+const openPdf=async(buf,pw)=>{if(typeof pdfjsLib=='undefined')throw Error('PDF 도구를 불러오지 못했습니다. 페이지를 새로고침하세요.');return await pdfjsLib.getDocument({data:new Uint8Array(buf.slice(0)),password:pw}).promise};
+const pwErr=e=>!!e&&e.name=='PasswordException';
+let pdfDoc=null;
+$$('input[name=pdfPg]').forEach(r=>r.onchange=()=>{const v=$('input[name=pdfPg]:checked').value;$('#pdfRange').hidden=v!='range';$('#pdfList').hidden=v!='list'});
+$('#pdfIn').addEventListener('change',async()=>{const f=$('#pdfIn').files[0];pdfDoc=null;$('#pdfOut').innerHTML='';st('pdfSt','');if(!f)return st('pdfInfo','-');
+st('pdfInfo','페이지 수 확인 중…');
+try{const d=await openPdf(await f.arrayBuffer());if($('#pdfIn').files[0]!==f)return;pdfDoc=d;st('pdfInfo',`${d.numPages}쪽`);$('#pdfFrom').max=$('#pdfTo').max=d.numPages;$('#pdfFrom').value=1;$('#pdfTo').value=d.numPages}
+catch(e){st('pdfInfo',pwErr(e)?'암호가 걸린 PDF입니다. "PDF 암호 제거"에서 먼저 암호를 푸세요.':'PDF를 읽을 수 없습니다: '+e.message)}});
+function parsePages(txt,N,u='페이지'){const s=new Set();for(const t of txt.split(/[,\s]+/).filter(Boolean)){const m=t.match(/^(\d+)(?:-(\d+))?$/);if(!m)throw Error(`'${t}'은(는) 올바른 ${u} 번호가 아닙니다.`);let a=+m[1],b=m[2]?+m[2]:a;if(a>b)[a,b]=[b,a];if(a<1||b>N)throw Error(`${u} 번호는 1~${N} 사이여야 합니다.`);for(let i=a;i<=b;i++)s.add(i)}return[...s].sort((x,y)=>x-y)}
+$('#pdfAll').onclick=()=>saveAll($('#pdfOut'),$('#pdfSv').value,($('#pdfIn').files[0]?base($('#pdfIn').files[0]):'pdf')+'_pages');
+$('#pdfGo').onclick=async()=>{const f=$('#pdfIn').files[0];if(!f)return st('pdfSt','PDF 파일을 먼저 선택하세요.');
+if(!pdfDoc)return st('pdfSt','이 PDF는 변환할 수 없습니다. 위의 안내를 확인하세요.');
+const N=pdfDoc.numPages,m=$('input[name=pdfPg]:checked').value;let pages;
+try{if(m=='all')pages=Array.from({length:N},(_,i)=>i+1);else if(m=='range')pages=parsePages(`${$('#pdfFrom').value}-${$('#pdfTo').value}`,N);else{pages=parsePages($('#pdfNums').value,N);if(!pages.length)throw Error('페이지 번호를 입력하세요.')}}catch(e){return st('pdfSt',e.message)}
+const out=$('#pdfOut');out.innerHTML='';const fmt=$('#pdfFmt').value;
+try{for(const [k,p] of pages.entries()){st('pdfSt',`변환 중… ${k+1}/${pages.length}쪽`);
+const pg=await pdfDoc.getPage(p),vp=pg.getViewport({scale:1}),c=newCanvas(Math.ceil(vp.width),Math.ceil(vp.height)),x=c.getContext('2d');
+x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);await pg.render({canvasContext:x,viewport:vp}).promise;
+card(out,await toBlob(c,fmt=='jpg'?'image/jpeg':'image/png',.92),`${base(f)}_${pad(p)}.${fmt}`,{label:`${p}쪽`})}
+st('pdfSt',`완료: ${pages.length}쪽 (이미지를 누르면 크게 볼 수 있습니다)`)}catch(e){st('pdfSt','변환하지 못했습니다: '+e.message)}};
+
+
+</script>
+</body>
+</html>
