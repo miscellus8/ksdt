@@ -8,7 +8,7 @@
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%234A6B58%22/%3E%3Ctext%20x%3D%2232%22%20y%3D%2243%22%20text-anchor%3D%22middle%22%20font-family%3D%22Arial%2CHelvetica%2Csans-serif%22%20font-weight%3D%22800%22%20font-size%3D%2230%22%20fill%3D%22%23F7F6F1%22%3EKS%3C/text%3E%3Crect%20x%3D%2214%22%20y%3D%2248%22%20width%3D%2236%22%20height%3D%224%22%20rx%3D%222%22%20fill%3D%22%23D3DFD3%22/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/pretendard/1.3.9/variable/pretendardvariable-dynamic-subset.min.css">
 <script>try{if(localStorage.getItem("dt-mode")=="white")document.documentElement.dataset.mode="white"}catch(e){}</script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="lib/pdf.min.js"></script>
 <style>
 :root{--bg:#EDECE5;--panel:#F7F6F1;--ink:#2E3531;--mute:#5C6760;--line:#D6D5CB;--edge:#7D8881;--acc:#4A6B58;--on:#F7F6F1;--tint:#D3DFD3;--bad:#A3443C;--warn:#85570A;--side:#E4E3DA;--sideink:#2E3531;--sidecur:#4A6B58;--sidecur-ink:#F7F6F1;--hover:#0000000f;--tint-ink:var(--ink);--tile-hover:color-mix(in srgb,var(--tint) 28%,var(--panel));--tile-sh:0 0 0 0 #0000;--chk:#8883;--ov:#000c;--font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1E2220;--panel:#272C29;--ink:#DADBD3;--mute:#A3ADA6;--line:#363C38;--edge:#7A877F;--acc:#A5C4B0;--on:#1E2220;--tint:#3B5346;--bad:#E29088;--warn:#E0B060;--side:#171A18;--sideink:#DADBD3;--sidecur:#A5C4B0;--sidecur-ink:#1E2220;--hover:#ffffff14}}
@@ -195,7 +195,7 @@ const rootEl=document.documentElement,syncSeg=()=>{const w=rootEl.dataset.mode==
 $$('.seg button').forEach(b=>b.onclick=()=>{if(b.dataset.m=='white')rootEl.dataset.mode='white';else delete rootEl.dataset.mode;try{localStorage.setItem('dt-mode',rootEl.dataset.mode||'default')}catch(e){}syncSeg()});syncSeg();
 
 /* 1. PDF → 이미지 */
-try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}catch(e){}
+try{pdfjsLib.GlobalWorkerOptions.workerSrc='lib/pdf.worker.min.js'}catch(e){}
 const openPdf=async(buf,pw)=>{if(typeof pdfjsLib=='undefined')throw Error('PDF 도구를 불러오지 못했습니다. 페이지를 새로고침하세요.');return await pdfjsLib.getDocument({data:new Uint8Array(buf.slice(0)),password:pw}).promise};
 const pwErr=e=>!!e&&e.name=='PasswordException';
 let pdfDoc=null;
