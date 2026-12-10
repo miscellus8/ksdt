@@ -7,7 +7,7 @@ $$('input[name=pdfPg]').forEach(r=>r.onchange=()=>{const v=$('input[name=pdfPg]:
 $('#pdfIn').addEventListener('change',async()=>{const f=$('#pdfIn').files[0];pdfDoc=null;$('#pdfOut').innerHTML='';st('pdfSt','');if(!f)return st('pdfInfo','-');
 st('pdfInfo','페이지 수 확인 중…');
 try{const d=await openPdf(await f.arrayBuffer());if($('#pdfIn').files[0]!==f)return;pdfDoc=d;st('pdfInfo',`${d.numPages}쪽`);$('#pdfFrom').max=$('#pdfTo').max=d.numPages;$('#pdfFrom').value=1;$('#pdfTo').value=d.numPages}
-catch(e){st('pdfInfo',pwErr(e)?'암호가 걸린 PDF입니다. "PDF 암호 제거"에서 먼저 암호를 푸세요.':'PDF를 읽을 수 없습니다: '+e.message)}});
+catch(e){st('pdfInfo',pwErr(e)?'암호가 걸린 PDF 입니다.':'PDF를 읽을 수 없습니다: '+e.message)}});
 function parsePages(txt,N,u='페이지'){const s=new Set();for(const t of txt.split(/[,\s]+/).filter(Boolean)){const m=t.match(/^(\d+)(?:-(\d+))?$/);if(!m)throw Error(`'${t}'은(는) 올바른 ${u} 번호가 아닙니다.`);let a=+m[1],b=m[2]?+m[2]:a;if(a>b)[a,b]=[b,a];if(a<1||b>N)throw Error(`${u} 번호는 1~${N} 사이여야 합니다.`);for(let i=a;i<=b;i++)s.add(i)}return[...s].sort((x,y)=>x-y)}
 $('#pdfAll').onclick=()=>saveAll($('#pdfOut'),$('#pdfSv').value,($('#pdfIn').files[0]?base($('#pdfIn').files[0]):'pdf')+'_pages');
 $('#pdfGo').onclick=async()=>{const f=$('#pdfIn').files[0];if(!f)return st('pdfSt','PDF 파일을 먼저 선택하세요.');
