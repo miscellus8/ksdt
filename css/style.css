@@ -70,5 +70,5 @@ aside h1 a{color:inherit;text-decoration:none}
 @media(max-width:720px){.tiles{grid-template-columns:1fr}.tile{min-height:0}#home h2{font-size:28px}}
 @media(max-width:720px){body{grid-template-columns:1fr}aside{position:static;height:auto;padding:14px 12px;border-right:0;border-bottom:1px solid var(--line)}aside h1{margin:0 6px 10px}nav{display:flex;overflow-x:auto}nav a{white-space:nowrap}nav a small{display:none}}
 aside .side-foot{position:fixed;left:0;bottom:0;width:229px;margin:0;padding:14px 24px;font-size:12px;background:var(--side);z-index:5}aside .side-foot a{color:var(--mute);text-decoration:underline}aside .side-foot a:hover{color:var(--ink)}
-.priv{max-width:720px}.priv h3{margin:28px 0 8px;font-size:17px}.priv p,.priv li{line-height:1.75}.priv a{color:inherit;text-decoration:underline}
+.side-foot a+a{margin-left:12px}.priv{max-width:720px}.priv h3{margin:28px 0 8px;font-size:17px}.priv p,.priv li{line-height:1.75}.priv a{color:inherit;text-decoration:underline}
 @media(max-width:720px){aside .side-foot{position:static;width:auto;margin:10px 6px 0;padding:0}}
